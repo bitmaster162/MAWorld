@@ -43,3 +43,19 @@ auth/TLS; signed release/CI/SBOM/artifact provenance и независимый r
 docs/spikes — historical, не current evidence и не deployment artifacts.
 
 Текущий отчёт: [docs/45_SECURITY_CONTINUATION_2026-07-18.md](docs/45_SECURITY_CONTINUATION_2026-07-18.md).
+
+
+## 2026-12-03 - DOSTR-1 bounded offline review (local branch)
+
+- Baseline: `264e6ced95273fcd2a7112c628bedf9ffd4035a8` (public main, clean clone).
+- Local evidence: 7 selected suites / 81 assertions PASS; synthetic in-memory
+  proposal-to-HOLD 7 assertions PASS; static dependency and image pins PASS.
+- Existing baseline CI: runs 33017810348 and 33017810337, both success.
+  New branch CI and full VERIFY not run; OSV network and Docker/service gates
+  are outside current authorization. July full evidence is historical.
+- Redacted Gitleaks: 4 history / 4 tree findings in test fixtures, classification
+  HOLD; no verified live credentials and no zero-leak claim. No key use.
+- Review and module disposition recommendation: [DOSTR_MAWORLD_REVIEW_20261203.md](DOSTR_MAWORLD_REVIEW_20261203.md).
+- Claude final decision pending; no migration, publication, merge, deploy,
+  payments, services or source deletion. LIVE OFF / BUILD_FREEZE BLOCKED /
+  production HOLD. DELETE_SAFE=0.
