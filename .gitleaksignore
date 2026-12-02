@@ -1,0 +1,8 @@
+# test fixture, never use outside tests
+9f1c908e1033bbb9644dafb9ee11bbb9873e4b52:tests/test_secrets_dlp.py:generic-api-key:313
+# test fixture, never use outside tests
+9f1c908e1033bbb9644dafb9ee11bbb9873e4b52:tests/test_secrets_dlp.py:stripe-access-token:305
+# test fixture, never use outside tests
+9f1c908e1033bbb9644dafb9ee11bbb9873e4b52:tests/test_secrets_dlp.py:stripe-access-token:310
+# test fixture, never use outside tests
+f82b9ccf880a9b781dac3273834a4d13a9062fc3:apps/knowledge-foundry/kf-store-pg/tests/dedup.rs:private-key:39
