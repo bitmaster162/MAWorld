@@ -36,8 +36,12 @@ ok("all Python profiles enforce SHA-256 hashes",
    all("--generate-hashes" in text and "--hash=sha256:" in text for text in locks.values()))
 ok("all Python profiles are wheel-only resolutions",
    all("--only-binary :all:" in text for text in locks.values()))
-ok("all Python profiles use the fixed audit cutoff",
-   all("--exclude-newer 2026-07-16T00:00:00Z" in text for text in locks.values()))
+ok("each Python profile uses its fixed audit cutoff",
+   all("--exclude-newer " + ("2026-12-25" if name == "default.lock.txt" else "2026-07-16")
+       + "T00:00:00Z" in text.splitlines()[1] for name, text in locks.items()))
+ok("default profile includes the reviewed certificate and HTTP releases",
+   all(re.findall(rf"^{package}==(\S+)", locks["default.lock.txt"], re.MULTILINE) == [version]
+       for package, version in (("certifi", "2026.11.20"), ("urllib3", "2.8.1"))))
 ok("Nautilus transitive pins are resolver-compatible",
    "msgspec==0.18.6" in locks["trading.lock.txt"]
    and "fsspec==2023.6.0" in locks["trading.lock.txt"])

@@ -7,7 +7,11 @@ These files are generated security artifacts, not hand-maintained dependency lis
 - `ci-verification.lock.txt`: minimal Cedar/Z3 environment used by CI.
 - `ci-verification.in`: direct CI pins; `tools/check_supply_chain.py` verifies they match `pyproject.toml`.
 
-Every emitted requirement is exact-versioned and carries SHA-256 hashes. Source builds are excluded during resolution and installation. Candidate packages are capped at the audit snapshot timestamp `2026-07-16T00:00:00Z`.
+Every emitted requirement is exact-versioned and carries SHA-256 hashes. Source builds are excluded during resolution and installation. The default profile uses the cutoff `2026-12-25T00:00:00Z`. Trading and CI verification retain `2026-07-16T00:00:00Z`.
+
+To reproduce only the default profile, run `powershell -File .\tools\refresh_python_locks.ps1 -ProfileName default` against the committed lock. The December refresh selected `certifi` and `urllib3` with the uv `--upgrade-package` option. Other existing pins are retained.
+
+The full refresh still fails if the configured index lacks the original Nautilus Trader 1.202.0 wheels. Keep the trading profile on hold pending a separately reviewed migration. CI continues to audit all three profiles.
 
 Regenerate from the repository root:
 
