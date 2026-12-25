@@ -31,7 +31,13 @@ def direct(requirements: list[str]) -> dict[str, str]:
 
 def parse_lock(path: Path) -> tuple[dict[str, set[str]], int]:
     text = path.read_text(encoding="utf-8")
-    if "--exclude-newer 2026-07-16T00:00:00Z" not in text:
+    cutoff = {
+        "default.lock.txt": "2026-12-25T00:00:00Z",
+        "trading.lock.txt": "2026-12-25T00:00:00Z",
+        "ci-verification.lock.txt": "2026-07-16T00:00:00Z",
+    }.get(path.name)
+    header = "\n".join(text.splitlines()[:2])
+    if not cutoff or re.findall(r"--exclude-newer\s+(\S+)", header) != [cutoff]:
         raise ValueError(f"{path.name}: missing audited resolution cutoff")
     if "--generate-hashes" not in text or "--only-binary :all:" not in text:
         raise ValueError(f"{path.name}: unsafe generation header")

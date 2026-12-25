@@ -36,8 +36,28 @@ ok("all Python profiles enforce SHA-256 hashes",
    all("--generate-hashes" in text and "--hash=sha256:" in text for text in locks.values()))
 ok("all Python profiles are wheel-only resolutions",
    all("--only-binary :all:" in text for text in locks.values()))
-ok("all Python profiles use the fixed audit cutoff",
-   all("--exclude-newer 2026-07-16T00:00:00Z" in text for text in locks.values()))
+ok("each Python profile uses its fixed audit cutoff",
+   all("--exclude-newer " + ("2026-12-25" if name in {"default.lock.txt", "trading.lock.txt"} else "2026-07-16")
+       + "T00:00:00Z" in text.splitlines()[1] for name, text in locks.items()))
+ok("default profile includes the reviewed certificate and HTTP releases",
+   all(re.findall(rf"^{package}==(\S+)", locks["default.lock.txt"], re.MULTILINE) == [version]
+       for package, version in (("certifi", "2026.11.20"), ("urllib3", "2.8.1"))))
+ok("trading profile includes only the reviewed certificate, HTTP and packaging targets",
+   all(re.findall(rf"^{package}==(\S+)", locks["trading.lock.txt"], re.MULTILINE) == [version]
+       for package, version in (("certifi", "2026.11.20"), ("urllib3", "2.8.1"), ("setuptools", "84.2.1"))))
+manifest = (ROOT / "requirements" / "nautilus-wheels.sha256").read_text(encoding="utf-8").splitlines()
+wheel_names = {
+    f"nautilus_trader-1.202.0-cp{py}-cp{py}-{platform}.whl"
+    for py in ("310", "311", "312")
+    for platform in ("macosx_14_0_arm64", "manylinux_2_31_x86_64", "manylinux_2_35_x86_64", "win_amd64")
+}
+nt_lock = locks["trading.lock.txt"].partition("nautilus-trader==1.202.0 ")[2].partition("\n    #")[0]
+nt_hashes = set(re.findall(r"--hash=sha256:([0-9a-f]{64})", nt_lock))
+wheel_hashes = {row[:64] for row in manifest}
+ok("all platform wheel hashes are distinct and belong to the locked Nautilus release",
+   len(manifest) == len(wheel_hashes) == 12 and wheel_hashes <= nt_hashes
+   and all(row[64:66] == "  " for row in manifest)
+   and {row[66:] for row in manifest} == wheel_names)
 ok("Nautilus transitive pins are resolver-compatible",
    "msgspec==0.18.6" in locks["trading.lock.txt"]
    and "fsspec==2023.6.0" in locks["trading.lock.txt"])

@@ -7,7 +7,21 @@ These files are generated security artifacts, not hand-maintained dependency lis
 - `ci-verification.lock.txt`: minimal Cedar/Z3 environment used by CI.
 - `ci-verification.in`: direct CI pins; `tools/check_supply_chain.py` verifies they match `pyproject.toml`.
 
-Every emitted requirement is exact-versioned and carries SHA-256 hashes. Source builds are excluded during resolution and installation. Candidate packages are capped at the audit snapshot timestamp `2026-07-16T00:00:00Z`.
+Every emitted requirement is exact-versioned and carries SHA-256 hashes. Source builds are excluded during resolution and installation. The default and trading profiles use the cutoff `2026-12-25T00:00:00Z`. CI verification retains `2026-07-16T00:00:00Z`.
+
+To reproduce only the default profile, run `powershell -File .\tools\refresh_python_locks.ps1 -ProfileName default` against the committed lock. The December refresh selected `certifi` and `urllib3` with the uv `--upgrade-package` option. Other existing pins are retained.
+
+### Reproduce the optional trading lock
+
+The ordinary index no longer listed NautilusTrader 1.202.0 during review. A dedicated local directory can supply the 12 original wheels from the [official release](https://github.com/nautechsystems/nautilus_trader/releases/tag/v1.202.0). Keep those files outside the checkout. The manifest `nautilus-wheels.sha256` binds the filenames to hashes already in the lock. The refresh script rejects missing, altered or unrelated files before using this directory. Do not add a source archive.
+
+```powershell
+powershell -File .\tools\refresh_python_locks.ps1 -ProfileName trading -NautilusWheelhouse $WheelDirectory
+```
+
+Use the committed lock as input. The audited refresh used uv 0.12.5 and selected only `certifi`, `urllib3` and `setuptools` for upgrade. The wheelhouse option is local to the trading resolution. Pass it for an all-profile refresh as well if the index lacks the wheels.
+
+**Hold the trading profile.** Every reviewed wheel requires `fsspec==2023.6.0`. That requirement still conflicts with the advisory's fixed range. Keep the all-profile OSV check enabled. An engine migration needs independent compatibility review. This refresh grants no runtime permission.
 
 Regenerate from the repository root:
 
